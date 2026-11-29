@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Study Radar",
+  "version": "0.1.0",
+  "description": "See every Moodle deadline ranked by urgency and weight, and work out the grade you need. Everything stays on your device.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://myportal.aum.edu.kw/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Study Radar",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://bsslb.aum.edu.kw/StudentSelfService/ssb/studentGrades*"
+      ],
+      "js": [
+        "lib.js",
+        "banner-reader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

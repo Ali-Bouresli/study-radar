@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Radar</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <!-- When opened as a website (e.g. Safari on iPad): home-screen icon and app-like look. -->
+  <link rel="apple-touch-icon" href="icon128.png">
+  <link rel="icon" href="icon32.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Study Radar">
+  <meta name="theme-color" content="#0e1118" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)">
+</head>
+<body>
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="side">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><span class="sweep"></span></span>
+        <div>
+          <h1>Study Radar</h1>
+          <p class="sub">AUM deadlines &amp; grades</p>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="Sections">
+        <button role="tab" data-tab="deadlines" class="active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+          <span>Deadlines</span><span class="count" id="navDeadlineCount"></span>
+        </button>
+        <button role="tab" data-tab="grades">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Grades</span><span class="count" id="navGradeCount"></span>
+        </button>
+        <button role="tab" data-tab="setup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span>Setup</span>
+        </button>
+      </nav>
+
+      <div class="side-foot">
+        <div class="sync">
+          <span class="dot" id="syncDot" aria-hidden="true"></span>
+          <span id="lastSync">No calendar imported yet</span>
+        </div>
+        <button class="theme" id="themeToggle" type="button" aria-label="Switch colour theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="themeLabel">Theme: system</span>
+        </button>
+        <p class="private">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Your data never leaves this browser
+        </p>
+      </div>
+    </aside>
+
+    <main>
+      <!-- DEADLINES -->
+      <section id="tab-deadlines" class="tab active" role="tabpanel">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h2 class="page-title">Deadlines</h2>
+          </div>
+        </header>
+
+        <div id="emptyDeadlines" class="empty hidden">
+          <div class="empty-art" aria-hidden="true"><span></span></div>
+          <h3>No deadlines yet</h3>
+          <p>Import your Moodle calendar and everything coming up shows here, ranked by how soon it's due and how much it's worth.</p>
+          <button class="btn primary" data-goto="setup">Import calendar</button>
+        </div>
+
+        <div id="deadlinesView">
+          <div class="tiles" id="summaryTiles"></div>
+
+          <div class="chips" id="courseChips" role="group" aria-label="Filter by course"></div>
+
+          <div class="section-head">
+            <h3>Do next</h3>
+            <span class="hint">Ranked by urgency × weight</span>
+          </div>
+          <div id="doNext" class="next"></div>
+
+          <div id="groups"></div>
+
+          <details id="pastWrap" class="past">
+            <summary>Past <span id="pastCount"></span></summary>
+            <div id="pastList"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- GRADES -->
+      <section id="tab-grades" class="tab" role="tabpanel">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">What you need to hit your target</p>
+            <h2 class="page-title">Grades</h2>
+          </div>
+        </header>
+
+        <div id="emptyGrades" class="empty hidden">
+          <div class="empty-art" aria-hidden="true"><span></span></div>
+          <h3>No courses yet</h3>
+          <p>Open your grades page in AUM Self-Service and Study Radar picks up your courses automatically. You can also add one by hand below.</p>
+        </div>
+        <div id="gpaPanel" class="gpa-panel"></div>
+        <div id="gradeCards" class="gcards"></div>
+        <form id="addCourse" class="add-course">
+          <input id="newCode" placeholder="Course code, e.g. MA 165" required aria-label="Course code">
+          <input id="newTitle" placeholder="Course name (optional)" aria-label="Course name">
+          <button class="btn ghost" type="submit">+ Add course</button>
+        </form>
+      </section>
+
+      <!-- SETUP -->
+      <section id="tab-setup" class="tab" role="tabpanel">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Three steps, about two minutes</p>
+            <h2 class="page-title">Setup</h2>
+          </div>
+        </header>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="num" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Import your Moodle calendar</h3>
+              <p>In Moodle: <b>Calendar → Import or export calendars → Export calendar</b>. Choose <b>All events</b> and the longest time period, then click <b>Export</b>.</p>
+              <label class="drop" id="drop">
+                <input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                <span>Drop your <b>.ics</b> file here or <u>choose a file</u></span>
+              </label>
+              <p class="msg" id="importMsg"></p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="num" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>Keep it updated automatically <span class="tag">optional</span></h3>
+              <p>Instead of exporting each time, paste the link from <b>Get calendar URL</b>. Study Radar refreshes from it every time you open this page.</p>
+              <p class="warn">This link works like a password to your calendar. It's stored only in this browser. Never share it with anyone.</p>
+              <div class="row">
+                <input id="calUrl" type="url" placeholder="https://myportal.aum.edu.kw/calendar/export_execute.php?..." aria-label="Moodle calendar link">
+                <button class="btn primary" id="saveUrl">Save &amp; refresh</button>
+              </div>
+              <p class="msg" id="urlMsg"></p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="num" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Bring in your grades</h3>
+              <p>Open <b>AUM Self-Service → Student Grades</b>. Study Radar reads your course list automatically. Click <b>Components</b> on a course and its grade items get saved too.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="num" aria-hidden="true">4</span>
+            <div class="step-body">
+              <h3>Check the grade scale <span class="tag">AUM handbook</span></h3>
+              <p>GPA predictions use this table, taken from the <b>AUM Student Handbook</b> (section 2.1.1). Change a row only if your program uses a different scale.</p>
+              <div id="scaleEditor"></div>
+              <button class="btn ghost" id="resetScale" type="button">Reset to default</button>
+            </div>
+          </li>
+        </ol>
+
+        <div class="panel move-data">
+          <div>
+            <h3>Move your data to another device</h3>
+            <p>Export saves your deadlines, grades and settings to a small file. Open Study Radar on the other device (e.g. Safari on your iPad) and import that file. Your Moodle calendar link is <b>not</b> included, because it works like a password.</p>
+            <p class="web-only warn hidden" id="webNote">You're using the website version. It can't read AUM Self-Service by itself: import a file exported from the browser extension to bring your grades in.</p>
+          </div>
+          <div class="move-actions">
+            <button class="btn primary" id="exportData" type="button">Export data</button>
+            <label class="btn ghost" for="importFile">Import data</label>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+          <p class="msg" id="moveMsg"></p>
+        </div>
+
+        <div class="panel danger-zone">
+          <div>
+            <h3>Your data</h3>
+            <p>Everything stays in this browser. Nothing is uploaded anywhere.</p>
+          </div>
+          <button class="btn danger" id="clearAll">Delete all Study Radar data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="lib.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

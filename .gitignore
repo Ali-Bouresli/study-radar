@@ -1,0 +1,5 @@
+# Private project notes: keep out of the public repo.
+CLAUDE.md
+.claude/
+*.json.bak
+study-radar-*.json
